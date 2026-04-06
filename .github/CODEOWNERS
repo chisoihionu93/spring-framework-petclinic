@@ -3,7 +3,7 @@
 # =========================
 /src/main/java/org/springframework/samples/petclinic/owner/ @gh-msft-innersource/petcare-team
 /src/main/java/org/springframework/samples/petclinic/visit/ @gh-msft-innersource/petcare-team
-/src/main/java/org/springframework/samples/petclinic/vet/ @gh-msft-innersource/petcare-team
+/src/main/java/org/springframework/samples/petclinic/vet/ @gh-msft-innersource/MyDevTeam
 
 # =========================
 # Web / Controllers
