@@ -1,1 +1,47 @@
+# =========================
+# Core business domain
+# =========================
+/src/main/java/org/springframework/samples/petclinic/owner/ @gh-msft-innersource/petcare-team
+/src/main/java/org/springframework/samples/petclinic/visit/ @gh-msft-innersource/petcare-team
+/src/main/java/org/springframework/samples/petclinic/vet/ @gh-msft-innersource/petcare-team
 
+# =========================
+# Web / Controllers
+# =========================
+/src/main/java/org/springframework/samples/petclinic/web/ @gh-msft-innersource/backend-team
+
+# =========================
+# Data layer
+# =========================
+/src/main/java/org/springframework/samples/petclinic/repository/ @gh-msft-innersource/data-team
+
+# =========================
+# Business logic / services
+# =========================
+/src/main/java/org/springframework/samples/petclinic/service/ @gh-msft-innersource/backend-team
+
+# =========================
+# Configuration / security
+# =========================
+/src/main/java/org/springframework/samples/petclinic/config/ @gh-msft-innersource/platform-team
+
+# =========================
+# Frontend / UI
+# =========================
+/src/main/resources/templates/ @gh-msft-innersource/frontend-team
+/src/main/resources/static/ @gh-msft-innersource/frontend-team
+
+# =========================
+# Application config
+# =========================
+/src/main/resources/application.properties @gh-msft-innersource/platform-team
+
+# =========================
+# Build / dependencies
+# =========================
+/pom.xml @gh-msft-innersource/platform-team
+
+# =========================
+# Default fallback
+# =========================
+* @mihionu_MSDEMO
