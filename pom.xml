@@ -14,7 +14,7 @@
     <properties>
 
         <!-- Generic properties -->
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>${java.version}</maven.compiler.release>
@@ -474,7 +474,7 @@
                 <!-- See https://github.com/GoogleContainerTools/jib/tree/master/jib-maven-plugin -->
                 <configuration>
                     <from>
-                        <image>jetty:11.0-jdk17</image>
+                        <image>jetty:11.0-jdk21</image>
                     </from>
                     <container>
                         <entrypoint>java,-jar,/usr/local/jetty/start.jar</entrypoint>
