@@ -1,1 +1,36 @@
 *.css linguist-generated=true
+
+# IAC-004: Ensure consistent line endings so shell scripts always use LF on all platforms.
+# This prevents issues when running inside Linux containers (Docker) where CRLF causes
+# "bad interpreter" errors.
+
+# Default: auto-normalise text files
+* text=auto
+
+# Shell scripts must always be checked out with LF
+*.sh        text eol=lf
+mvnw        text eol=lf
+
+# Windows batch files keep CRLF
+*.cmd       text eol=crlf
+*.bat       text eol=crlf
+
+# Java / XML / properties source files: auto line endings are fine
+*.java      text
+*.xml       text
+*.properties text
+*.yml       text
+*.yaml      text
+
+# Binary assets: never modify
+*.png       binary
+*.jpg       binary
+*.gif       binary
+*.ico       binary
+*.ttf       binary
+*.woff      binary
+*.woff2     binary
+*.eot       binary
+*.jar       binary
+*.war       binary
+*.class     binary

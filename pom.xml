@@ -31,7 +31,7 @@
 
         <!-- Web dependencies -->
         <webjars-bootstrap.version>5.3.8</webjars-bootstrap.version> <!-- Report bootstrap version to the footer.tag -->
-        <webjars-font-awesome.version>4.7.0</webjars-font-awesome.version>
+        <webjars-font-awesome.version>6.5.1</webjars-font-awesome.version>
         <webjars-flatpickr.version>4.6.13</webjars-flatpickr.version>
 
         <!-- Jakarta EE / Java SE dependencies -->
@@ -67,6 +67,9 @@
         <mysql-driver.version>8.1.0</mysql-driver.version>
         <postgresql-driver.version>42.7.9</postgresql-driver.version>
 
+        <!-- Security -->
+        <spring-security.version>7.0.3</spring-security.version>
+
         <!-- Others -->
         <jackson.version>3.0.4</jackson.version>
         <aspectj.version>1.9.25.1</aspectj.version>
@@ -81,6 +84,8 @@
         <maven-war-plugin.version>3.5.1</maven-war-plugin.version>
         <jacoco-maven-plugin>0.8.14</jacoco-maven-plugin>
         <maven-enforcer-plugin.version>3.6.2</maven-enforcer-plugin.version>
+        <cyclonedx-maven-plugin.version>2.7.11</cyclonedx-maven-plugin.version>
+        <dependency-check-maven.version>9.0.9</dependency-check-maven.version>
         <libsass-maven-plugin.version>0.3.4</libsass-maven-plugin.version>
 
         <!-- Docker image -->
@@ -190,6 +195,23 @@
             <version>${spring-framework.version}</version>
         </dependency>
 
+        <!-- Spring Security (SAST-001: CSRF protection, SAST-002: security headers) -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-web</artifactId>
+            <version>${spring-security.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-config</artifactId>
+            <version>${spring-security.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-taglibs</artifactId>
+            <version>${spring-security.version}</version>
+        </dependency>
+
         <dependency>
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
@@ -257,7 +279,7 @@
         </dependency>
         <dependency>
             <groupId>org.webjars.npm</groupId>
-            <artifactId>font-awesome</artifactId>
+            <artifactId>fontawesome__fontawesome-free</artifactId>
             <version>${webjars-font-awesome.version}</version>
         </dependency>
         <dependency>
@@ -507,10 +529,43 @@
                                     <message>This build requires at least Java ${java.version}, update your JVM, and run the build again</message>
                                     <version>${java.version}</version>
                                 </requireJavaVersion>
+                                <!-- SCA-003: Fail on conflicting transitive dependency versions -->
+                                <dependencyConvergence/>
                             </rules>
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+
+            <!-- SCA-002: Generate a CycloneDX Software Bill of Materials (SBOM) during package phase. -->
+            <plugin>
+                <groupId>org.cyclonedx</groupId>
+                <artifactId>cyclonedx-maven-plugin</artifactId>
+                <version>${cyclonedx-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>makeAggregateBom</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <outputFormat>json</outputFormat>
+                    <outputName>bom</outputName>
+                </configuration>
+            </plugin>
+
+            <!-- SCA-001: OWASP Dependency-Check — fails build when CVSS score >= 7. -->
+            <!-- Run explicitly: mvn dependency-check:check  (not bound to default lifecycle to avoid slowing CI) -->
+            <plugin>
+                <groupId>org.owasp</groupId>
+                <artifactId>dependency-check-maven</artifactId>
+                <version>${dependency-check-maven.version}</version>
+                <configuration>
+                    <failBuildOnCVSS>7</failBuildOnCVSS>
+                    <suppressionFile>dependency-check-suppressions.xml</suppressionFile>
+                </configuration>
             </plugin>
 
         </plugins>
@@ -565,8 +620,9 @@
                 <jpa.database>MYSQL</jpa.database>
                 <jdbc.driverClassName>com.mysql.cj.jdbc.Driver</jdbc.driverClassName>
                 <jdbc.url>jdbc:mysql://localhost:3306/petclinic?useUnicode=true</jdbc.url>
-                <jdbc.username>petclinic</jdbc.username>
-                <jdbc.password>petclinic</jdbc.password>
+                <!-- SEC-001: Never commit credentials. Set DB_USERNAME and DB_PASSWORD as environment variables. -->
+                <jdbc.username>${env.DB_USERNAME}</jdbc.username>
+                <jdbc.password>${env.DB_PASSWORD}</jdbc.password>
             </properties>
             <dependencies>
                 <dependency>
@@ -584,8 +640,9 @@
                 <jpa.database>POSTGRESQL</jpa.database>
                 <jdbc.driverClassName>org.postgresql.Driver</jdbc.driverClassName>
                 <jdbc.url>jdbc:postgresql://localhost:5432/petclinic</jdbc.url>
-                <jdbc.username>postgres</jdbc.username>
-                <jdbc.password>petclinic</jdbc.password>
+                <!-- SEC-001: Never commit credentials. Set DB_USERNAME and DB_PASSWORD as environment variables. -->
+                <jdbc.username>${env.DB_USERNAME}</jdbc.username>
+                <jdbc.password>${env.DB_PASSWORD}</jdbc.password>
             </properties>
             <dependencies>
                 <dependency>

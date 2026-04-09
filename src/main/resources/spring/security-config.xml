@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Spring Security configuration.
+    - CSRF protection is enabled by default for all state-changing requests (POST/PUT/DELETE/PATCH).
+      Spring MVC's <form:form> tag automatically includes the CSRF hidden field when Spring Security
+      is on the classpath, so no manual changes to JSP forms are required.
+    - Security headers (X-Frame-Options, X-Content-Type-Options, X-XSS-Protection) are enabled.
+    - All URLs are publicly accessible; this app does not require authentication.
+-->
+<beans:beans xmlns="http://www.springframework.org/schema/security"
+             xmlns:beans="http://www.springframework.org/schema/beans"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="http://www.springframework.org/schema/beans
+                 http://www.springframework.org/schema/beans/spring-beans.xsd
+                 http://www.springframework.org/schema/security
+                 http://www.springframework.org/schema/security/spring-security.xsd">
+
+    <http>
+        <!-- All URLs are publicly accessible — no authentication required for this demo app. -->
+        <intercept-url pattern="/**" access="permitAll"/>
+
+        <!-- CSRF protection enabled by default; Spring MVC <form:form> injects the token automatically. -->
+        <csrf/>
+
+        <!-- Security response headers -->
+        <headers>
+            <!-- Prevents MIME-sniffing -->
+            <content-type-options/>
+            <!-- Legacy browser XSS filter -->
+            <xss-protection/>
+            <!-- Prevent clickjacking by denying framing of this application -->
+            <frame-options policy="DENY"/>
+        </headers>
+    </http>
+
+    <!-- No authentication manager needed (permit-all demo app), but the element is required. -->
+    <authentication-manager/>
+
+</beans:beans>

@@ -16,6 +16,7 @@
 package org.springframework.samples.petclinic.service;
 
 import java.util.Collection;
+import java.util.Collections;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.samples.petclinic.model.Owner;
@@ -66,7 +67,18 @@ public class ClinicServiceImpl implements ClinicService {
     @Override
     @Transactional(readOnly = true)
     public Collection<Owner> findOwnerByLastName(String lastName) {
-        return ownerRepository.findByLastName(lastName);
+        return ownerRepository.findByLastName(escapeSqlLikeWildcards(lastName));
+    }
+
+    /**
+     * Escapes SQL LIKE wildcard characters in user-supplied input to prevent wildcard injection.
+     * The repositories use ESCAPE '\' in their queries to honour these escape sequences.
+     */
+    private String escapeSqlLikeWildcards(String value) {
+        if (value == null) {
+            return null;
+        }
+        return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     @Override

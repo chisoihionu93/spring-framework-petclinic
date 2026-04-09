@@ -1,0 +1,43 @@
+# ---- Build output ----
+target/
+
+# ---- Java compiled artifacts ----
+*.class
+*.jar
+*.war
+
+# ---- Git metadata ----
+.git/
+.gitattributes
+.gitignore
+.github/
+
+# ---- IDE / editor metadata ----
+.idea/
+.eclipse/
+.settings/
+.vscode/
+*.iml
+*.project
+*.classpath
+.editorconfig
+
+# ---- Dev container ----
+.devcontainer/
+
+# ---- Docker files (not needed inside the image build context) ----
+Dockerfile
+.dockerignore
+
+# ---- Documentation ----
+*.md
+LICENSE.txt
+
+# ---- Test JMeter plans ----
+src/test/jmeter/
+
+# ---- Generated CSS (compiled from SCSS at build time) ----
+src/main/webapp/resources/css/
+
+# ---- Azure / deployment plans ----
+.azure/

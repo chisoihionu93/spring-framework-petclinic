@@ -72,7 +72,7 @@ public class JdbcOwnerRepositoryImpl implements OwnerRepository {
         List<Owner> owners = this.jdbcClient.sql("""
                 SELECT id, first_name, last_name, address, city, telephone
                 FROM owners
-                WHERE last_name like :lastName
+                WHERE last_name LIKE :lastName ESCAPE '\\'
                 """)
             .param("lastName", lastName + "%")
             .query(BeanPropertyRowMapper.newInstance(Owner.class))

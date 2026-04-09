@@ -9,6 +9,6 @@
 
     <h2>Something happened...</h2>
 
-    <p>${exception.message}</p>
+    <p>An unexpected error occurred. Please try again or contact support if the problem persists.</p>
 
 </petclinic:layout>
