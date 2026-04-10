@@ -7,9 +7,24 @@
 # Tomcat 11.0.x implements Servlet 6.1 (Jakarta EE 11) which matches the
 # servlet-api version declared in pom.xml.
 #
-# Usage (default H2 in-memory — no external DB needed):
+# Usage (default Azure SQL profile):
 #   docker build -t petclinic:latest .
-#   docker run -p 8080:8080 petclinic:latest
+#
+#   Microsoft Entra ID auth (ActiveDirectoryDefault):
+#   docker run -p 8080:8080 \
+#     -e JDBC_URL="jdbc:sqlserver://<server-name>.database.windows.net:1433;database=<database-name>;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;authentication=ActiveDirectoryDefault;" \
+#     -e JDBC_CONNECTION_PROPERTIES="" \
+#     -e JPA_DATABASE=SQL_SERVER \
+#     -e DB_SCRIPT=sqlserver \
+#     petclinic:latest
+#
+#   Access token auth:
+#   docker run -p 8080:8080 \
+#     -e JDBC_URL="jdbc:sqlserver://<server-name>.database.windows.net:1433;database=<database-name>;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;" \
+#     -e JDBC_CONNECTION_PROPERTIES="accessToken=<azure-ad-access-token>" \
+#     -e JPA_DATABASE=SQL_SERVER \
+#     -e DB_SCRIPT=sqlserver \
+#     petclinic:latest
 #
 # Usage with external MySQL:
 #   docker run -p 8080:8080 \
@@ -41,7 +56,7 @@ RUN sed -i 's/\r$//' mvnw && chmod +x mvnw
 RUN ./mvnw dependency:go-offline -q
 
 # Copy the full source tree and build the WAR.
-# The default H2 profile is active; no database server is required.
+# The default AzureSQL profile is active.
 COPY src/ src/
 RUN ./mvnw package -DskipTests -q
 
@@ -74,14 +89,15 @@ COPY --from=builder /workspace/target/petclinic.war /opt/tomcat/webapps/ROOT.war
 # JVM system properties (-D flags in CATALINA_OPTS) override the classpath
 # properties file.  The entrypoint script maps the env vars below to -D flags.
 #
-# Defaults use H2 in-memory — override for MySQL / PostgreSQL as shown above.
+# Defaults target Azure SQL placeholders. Override these values at runtime.
 # ---------------------------------------------------------------------------
-ENV JDBC_DRIVER=org.h2.Driver \
-    JDBC_URL=jdbc:h2:mem:petclinic \
-    JDBC_USERNAME=sa \
+ENV JDBC_DRIVER=com.microsoft.sqlserver.jdbc.SQLServerDriver \
+    JDBC_URL="jdbc:sqlserver://<server-name>.database.windows.net:1433;database=<database-name>;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;" \
+    JDBC_USERNAME="" \
     JDBC_PASSWORD="" \
-    JPA_DATABASE=H2 \
-    DB_SCRIPT=h2
+    JDBC_CONNECTION_PROPERTIES="" \
+    JPA_DATABASE=SQL_SERVER \
+    DB_SCRIPT=sqlserver
 
 # Entrypoint script sets CATALINA_OPTS from the env vars above.
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

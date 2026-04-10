@@ -1,0 +1,21 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "environmentName": {
+      "value": "petclinic-prod"
+    },
+    "location": {
+      "value": "eastus"
+    },
+    "entraAdminObjectId": {
+      "value": "e36ea721-0e85-4430-ab6a-d5ebe8340ae8"
+    },
+    "entraAdminLogin": {
+      "value": "admin@MngEnvMCAP889893.onmicrosoft.com"
+    },
+    "sqlLocation": {
+      "value": "westeurope"
+    }
+  }
+}

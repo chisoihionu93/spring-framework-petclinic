@@ -28,7 +28,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.Pattern;
 
 import org.springframework.core.style.ToStringCreator;
 
@@ -53,7 +52,6 @@ public class Owner extends Person {
 
     @Column(name = "telephone")
     @NotEmpty
-    @Pattern(regexp = "^\\d{10}$", message = "Telephone must be exactly 10 digits")
     private String telephone;
 
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "owner")

@@ -1,0 +1,121 @@
+version: '3.9'
+
+# Build the project first:
+#   cd microservices && ./mvnw -DskipTests package
+# Then start all services:
+#   docker compose up --build
+#
+# To run against Azure SQL instead of the embedded H2 databases, copy
+# .env.azure.example to .env.azure, fill in the values, and run:
+#   docker compose --env-file .env.azure up --build
+
+services:
+  owner-service:
+    build:
+      context: .
+      dockerfile: petclinic-owner-service/Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      - DATASOURCE_URL=${OWNER_DATASOURCE_URL:-}
+      - DATASOURCE_DRIVER=${DATASOURCE_DRIVER:-org.h2.Driver}
+      - DATASOURCE_USERNAME=${DATASOURCE_USERNAME:-}
+      - DATASOURCE_PASSWORD=${DATASOURCE_PASSWORD:-}
+      - JPA_DDL_AUTO=${JPA_DDL_AUTO:-create-drop}
+      - SQL_INIT_MODE=${SQL_INIT_MODE:-always}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID:-}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET:-}
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID:-}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/owners?lastName= || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  vet-service:
+    build:
+      context: .
+      dockerfile: petclinic-vet-service/Dockerfile
+    ports:
+      - "8084:8084"
+    environment:
+      - DATASOURCE_URL=${VET_DATASOURCE_URL:-}
+      - DATASOURCE_DRIVER=${DATASOURCE_DRIVER:-org.h2.Driver}
+      - DATASOURCE_USERNAME=${DATASOURCE_USERNAME:-}
+      - DATASOURCE_PASSWORD=${DATASOURCE_PASSWORD:-}
+      - JPA_DDL_AUTO=${JPA_DDL_AUTO:-create-drop}
+      - SQL_INIT_MODE=${SQL_INIT_MODE:-always}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID:-}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET:-}
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID:-}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8084/vets || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  pet-service:
+    build:
+      context: .
+      dockerfile: petclinic-pet-service/Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      - OWNER_SERVICE_URL=http://owner-service:8081
+      - DATASOURCE_URL=${PET_DATASOURCE_URL:-}
+      - DATASOURCE_DRIVER=${DATASOURCE_DRIVER:-org.h2.Driver}
+      - DATASOURCE_USERNAME=${DATASOURCE_USERNAME:-}
+      - DATASOURCE_PASSWORD=${DATASOURCE_PASSWORD:-}
+      - JPA_DDL_AUTO=${JPA_DDL_AUTO:-create-drop}
+      - SQL_INIT_MODE=${SQL_INIT_MODE:-always}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID:-}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET:-}
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID:-}
+    depends_on:
+      owner-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/pet-types || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  visit-service:
+    build:
+      context: .
+      dockerfile: petclinic-visit-service/Dockerfile
+    ports:
+      - "8083:8083"
+    environment:
+      - PET_SERVICE_URL=http://pet-service:8082
+      - DATASOURCE_URL=${VISIT_DATASOURCE_URL:-}
+      - DATASOURCE_DRIVER=${DATASOURCE_DRIVER:-org.h2.Driver}
+      - DATASOURCE_USERNAME=${DATASOURCE_USERNAME:-}
+      - DATASOURCE_PASSWORD=${DATASOURCE_PASSWORD:-}
+      - JPA_DDL_AUTO=${JPA_DDL_AUTO:-create-drop}
+      - SQL_INIT_MODE=${SQL_INIT_MODE:-always}
+      - AZURE_CLIENT_ID=${AZURE_CLIENT_ID:-}
+      - AZURE_CLIENT_SECRET=${AZURE_CLIENT_SECRET:-}
+      - AZURE_TENANT_ID=${AZURE_TENANT_ID:-}
+    depends_on:
+      pet-service:
+        condition: service_healthy
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: petclinic-api-gateway/Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - OWNER_SERVICE_URL=http://owner-service:8081
+      - PET_SERVICE_URL=http://pet-service:8082
+      - VISIT_SERVICE_URL=http://visit-service:8083
+      - VET_SERVICE_URL=http://vet-service:8084
+    depends_on:
+      owner-service:
+        condition: service_healthy
+      pet-service:
+        condition: service_healthy
+      vet-service:
+        condition: service_healthy

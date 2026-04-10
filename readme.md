@@ -40,10 +40,40 @@ Our issue tracker is available here: https://github.com/spring-petclinic/spring-
 
 ## Database configuration
 
-In its default configuration, Petclinic uses an in-memory database (H2) which gets populated at startup with data.
+In its default configuration, Petclinic now targets Azure SQL Database.
 
-A similar setups is provided for MySQL and PostgreSQL in case a persistent database configuration is needed.
-To run petclinic locally using persistent database, it is needed to run with profile defined in main pom.xml file.
+Set Azure SQL connection settings as environment variables before starting the app.
+
+Option 1: Microsoft Entra ID authentication (recommended)
+
+```
+set AZURE_SQL_SERVER=<server-name>
+set AZURE_SQL_DATABASE=<database-name>
+set AZURE_SQL_JDBC_URL_SUFFIX=authentication=ActiveDirectoryDefault;
+set AZURE_SQL_USERNAME=
+set AZURE_SQL_PASSWORD=
+set AZURE_SQL_CONNECTION_PROPERTIES=
+```
+
+Option 2: Access token authentication
+
+```
+set AZURE_SQL_SERVER=<server-name>
+set AZURE_SQL_DATABASE=<database-name>
+set AZURE_SQL_JDBC_URL_SUFFIX=
+set AZURE_SQL_USERNAME=
+set AZURE_SQL_PASSWORD=
+set AZURE_SQL_CONNECTION_PROPERTIES=accessToken=<azure-ad-access-token>
+```
+
+Then run with the default profile:
+
+```
+./mvnw jetty:run-war
+```
+
+The project still includes MySQL and PostgreSQL profiles in case an alternative persistent database is needed.
+To run Petclinic with one of those databases, use the corresponding Maven profile.
 
 For MySQL database, it is needed to run with 'MySQL' profile defined in main pom.xml file.
 

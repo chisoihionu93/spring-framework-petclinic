@@ -27,11 +27,11 @@
         <!-- For framework compatibility, refer to the Spring Boot Dependencies BOM and to the gradle.properties -->
         <!-- https://github.com/spring-projects/spring-boot/blob/main/spring-boot-project/spring-boot-dependencies/build.gradle -->
         <!-- https://github.com/spring-projects/spring-boot/blob/main/gradle.properties -->
-        <spring-framework.version>7.0.3</spring-framework.version>
+        <spring-framework.version>7.0.4</spring-framework.version>
 
         <!-- Web dependencies -->
         <webjars-bootstrap.version>5.3.8</webjars-bootstrap.version> <!-- Report bootstrap version to the footer.tag -->
-        <webjars-font-awesome.version>6.5.1</webjars-font-awesome.version>
+        <webjars-font-awesome.version>6.7.2</webjars-font-awesome.version>
         <webjars-flatpickr.version>4.6.13</webjars-flatpickr.version>
 
         <!-- Jakarta EE / Java SE dependencies -->
@@ -49,7 +49,7 @@
         <hibernate.version>7.2.3.Final</hibernate.version>
         <hibernate-validator.version>9.1.0.Final</hibernate-validator.version>
         <hsqldb.version>2.7.4</hsqldb.version>
-        <h2database.version>2.4.240</h2database.version>
+        <mssql-jdbc.version>12.10.1.jre11</mssql-jdbc.version>
         <caffeine.version>3.2.3</caffeine.version>
 
         <!-- Logging -->
@@ -96,6 +96,41 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- Pin jboss-logging to the version required by hibernate-core to satisfy enforcer convergence. -->
+            <dependency>
+                <groupId>org.jboss.logging</groupId>
+                <artifactId>jboss-logging</artifactId>
+                <version>3.6.1.Final</version>
+            </dependency>
+            <!-- Pin junit-jupiter-api to the version declared by junit-jupiter-engine (aligns with mockito transitive). -->
+            <dependency>
+                <groupId>org.junit.jupiter</groupId>
+                <artifactId>junit-jupiter-api</artifactId>
+                <version>${junit-jupiter.version}</version>
+            </dependency>
+            <!-- Pin junit-platform-commons to JUnit 6 version (Mockito's JUnit 5 transitive pulls 1.x). -->
+            <dependency>
+                <groupId>org.junit.platform</groupId>
+                <artifactId>junit-platform-commons</artifactId>
+                <version>${junit-jupiter.version}</version>
+            </dependency>
+            <!-- Pin byte-buddy to the version required by hibernate-core (higher than mockito's transitive). -->
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy</artifactId>
+                <version>1.17.8</version>
+            </dependency>
+            <dependency>
+                <groupId>net.bytebuddy</groupId>
+                <artifactId>byte-buddy-agent</artifactId>
+                <version>1.17.8</version>
+            </dependency>
+            <!-- Pin jakarta.xml.bind-api to the Jakarta EE 11 version (4.x) used by hibernate-core and jaxb-runtime. -->
+            <dependency>
+                <groupId>jakarta.xml.bind</groupId>
+                <artifactId>jakarta.xml.bind-api</artifactId>
+                <version>${jaxb-api.version}</version>
+            </dependency>
             <dependency>
                 <groupId>tools.jackson</groupId>
                 <artifactId>jackson-bom</artifactId>
@@ -279,7 +314,7 @@
         </dependency>
         <dependency>
             <groupId>org.webjars.npm</groupId>
-            <artifactId>fontawesome__fontawesome-free</artifactId>
+            <artifactId>fortawesome__fontawesome-free</artifactId>
             <version>${webjars-font-awesome.version}</version>
         </dependency>
         <dependency>
@@ -573,23 +608,24 @@
 
     <profiles>
         <profile>
-            <id>H2</id>
+            <id>AzureSQL</id>
             <activation>
                 <activeByDefault>true</activeByDefault>
             </activation>
             <properties>
-                <db.script>h2</db.script>
-                <jpa.database>H2</jpa.database>
-                <jdbc.driverClassName>org.h2.Driver</jdbc.driverClassName>
-                <jdbc.url>jdbc:h2:mem:petclinic</jdbc.url>
-                <jdbc.username>sa</jdbc.username>
-                <jdbc.password/>
+                <db.script>sqlserver</db.script>
+                <jpa.database>SQL_SERVER</jpa.database>
+                <jdbc.driverClassName>com.microsoft.sqlserver.jdbc.SQLServerDriver</jdbc.driverClassName>
+                <jdbc.url>jdbc:sqlserver://${env.AZURE_SQL_SERVER}.database.windows.net:1433;database=${env.AZURE_SQL_DATABASE};encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;${env.AZURE_SQL_JDBC_URL_SUFFIX}</jdbc.url>
+                <jdbc.username>${env.AZURE_SQL_USERNAME}</jdbc.username>
+                <jdbc.password>${env.AZURE_SQL_PASSWORD}</jdbc.password>
+                <jdbc.connectionProperties>${env.AZURE_SQL_CONNECTION_PROPERTIES}</jdbc.connectionProperties>
             </properties>
             <dependencies>
                 <dependency>
-                    <groupId>com.h2database</groupId>
-                    <artifactId>h2</artifactId>
-                    <version>${h2database.version}</version>
+                    <groupId>com.microsoft.sqlserver</groupId>
+                    <artifactId>mssql-jdbc</artifactId>
+                    <version>${mssql-jdbc.version}</version>
                     <scope>runtime</scope>
                 </dependency>
             </dependencies>
