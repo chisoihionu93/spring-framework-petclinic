@@ -100,7 +100,7 @@
             <dependency>
                 <groupId>org.jboss.logging</groupId>
                 <artifactId>jboss-logging</artifactId>
-                <version>3.6.1.Final</version>
+                <version>3.6.3.Final</version>
             </dependency>
             <!-- Pin junit-jupiter-api to the version declared by junit-jupiter-engine (aligns with mockito transitive). -->
             <dependency>
